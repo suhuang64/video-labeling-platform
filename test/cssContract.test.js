@@ -10,7 +10,8 @@ test('project and video list rows cannot shrink vertically', async () => {
 test('annotation list rows keep extra horizontal text padding', async () => {
   const css = await readFile(new URL('../public/styles.css', import.meta.url), 'utf8');
   assert.match(css, /\.project-panel \.list-item,\n\.video-panel \.list-item \{[\s\S]*padding-left: 12px;[\s\S]*padding-right: 12px;/);
-  assert.match(css, /\.project-panel \.list,\n\.video-panel \.list \{[\s\S]*overflow-y: scroll;[\s\S]*padding-left: 10px;[\s\S]*padding-right: 10px;/);
+  assert.match(css, /\.project-panel \.list,\n\.video-panel \.list \{[\s\S]*height: calc\(100% - 28px\);[\s\S]*max-height: none;[\s\S]*overflow-y: scroll;[\s\S]*padding-left: 10px;[\s\S]*padding-right: 10px;/);
+  assert.match(css, /\.list::-webkit-scrollbar-track \{[\s\S]*background: var\(--scrollbar-track\);/);
 });
 
 test('save button stack uses a narrow fixed control column', async () => {

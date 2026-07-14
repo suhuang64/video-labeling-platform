@@ -26,6 +26,7 @@
   --video-hint-bg: rgba(15, 23, 42, 0.72);
   --row-border: #edf1f5;
   --disabled-bg: #edf2f6;
+  --scrollbar-track: #eef3f7;
   --scrollbar-thumb: #cbd5df;
   --switch-bg: #cdd5e0;
   --switch-shadow: rgba(15, 23, 42, 0.24);
@@ -67,6 +68,7 @@
   --video-hint-bg: rgba(3, 7, 18, 0.78);
   --row-border: #2a3546;
   --disabled-bg: #263244;
+  --scrollbar-track: #202a39;
   --scrollbar-thumb: #4b5a6e;
   --switch-bg: #202838;
   --switch-shadow: rgba(0, 0, 0, 0.44);
@@ -378,6 +380,8 @@ select:focus-visible {
 
 .project-panel .list,
 .video-panel .list {
+  height: calc(100% - 28px);
+  max-height: none;
   overflow-y: scroll;
   padding-left: 10px;
   padding-right: 10px;
@@ -388,6 +392,11 @@ select:focus-visible {
 .manager-detail::-webkit-scrollbar {
   width: 9px;
   height: 9px;
+}
+
+.list::-webkit-scrollbar-track {
+  border-radius: 99px;
+  background: var(--scrollbar-track);
 }
 
 .list::-webkit-scrollbar-thumb,

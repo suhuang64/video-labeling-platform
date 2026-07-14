@@ -79,9 +79,7 @@ function bindEvents() {
   els.autoPlayToggle.addEventListener('change', () => {
     state.autoPlay = els.autoPlayToggle.checked;
     savePreferences();
-    if (state.autoPlay && state.selectedVideoPath) {
-      els.videoPlayer.play().catch(() => {});
-    }
+    requestAutoPlay();
   });
   els.loopPlayToggle.addEventListener('change', () => {
     state.loopPlay = els.loopPlayToggle.checked;
@@ -172,10 +170,24 @@ function selectVideo(path) {
   els.videoPlayer.src = `/media/${encodeURIComponent(path).replaceAll('%2F', '/')}`;
   els.videoPlayer.loop = state.loopPlay;
   els.videoStage.classList.add('has-video');
-  if (state.autoPlay) {
-    els.videoPlayer.play().catch(() => {});
-  }
   render();
+  requestAutoPlay();
+}
+
+function requestAutoPlay() {
+  if (!state.autoPlay || !state.selectedVideoPath) return;
+  const play = () => {
+    els.videoPlayer.play().catch(() => {
+      els.videoPlayer.muted = true;
+      els.videoPlayer.play().catch(() => {});
+    });
+  };
+  if (els.videoPlayer.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    play();
+    return;
+  }
+  els.videoPlayer.addEventListener('loadedmetadata', play, { once: true });
+  els.videoPlayer.addEventListener('canplay', play, { once: true });
 }
 
 function render() {
@@ -363,14 +375,14 @@ function updateSelectedSeries(shouldRender = true) {
   const series = selectedSeries();
   if (!series) return;
   const form = els.seriesForm.elements;
-  series.name = form.name.value.trim() || series.name;
+  series.name = form.name.value.trim();
   series.order = Number(form.order.value) || series.order;
   series.enabled = form.enabled.value === 'true';
   if (shouldRender) render();
 }
 
 function updateLabelFromRow(label, row) {
-  label.name = row.elements.name.value.trim() || label.name;
+  label.name = row.elements.name.value.trim();
   label.description = row.elements.description.value;
   label.color = row.elements.color.value;
   label.hotkey = row.elements.hotkey.value.toUpperCase();
@@ -383,7 +395,7 @@ function addSeries() {
   const id = uniqueId('series');
   state.labelsConfig.series.push({
     id,
-    name: '新标签系列',
+    name: '',
     enabled: true,
     order: state.labelsConfig.series.length + 1,
     labels: [],
@@ -405,8 +417,8 @@ function addLabel() {
   if (!series) return;
   series.labels.push({
     id: uniqueId('label'),
-    name: '新标签',
-    color: '#157f68',
+    name: '',
+    color: randomLabelColor(),
     hotkey: '',
     enabled: true,
     description: '',
@@ -567,6 +579,10 @@ function validateLabelsConfig() {
     }
   }
   return { valid: true, message: '' };
+}
+
+function randomLabelColor() {
+  return `#${Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')}`;
 }
 
 function updateStatus() {

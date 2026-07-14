@@ -768,7 +768,7 @@ video {
   min-width: 0;
   overflow-x: hidden;
   overflow-y: scroll;
-  padding-right: 10px;
+  padding-right: 14px;
   scrollbar-gutter: stable;
 }
 
@@ -852,7 +852,7 @@ video {
   position: sticky;
   top: -16px;
   z-index: 1;
-  padding: 9px 0;
+  padding: 9px 8px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
@@ -861,7 +861,7 @@ video {
 }
 
 .label-row {
-  padding: 10px 0;
+  padding: 10px 8px;
   border-bottom: 1px solid var(--row-border);
 }
 

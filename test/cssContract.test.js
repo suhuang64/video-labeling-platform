@@ -11,7 +11,7 @@ test('annotation list rows keep extra horizontal text padding', async () => {
   const css = await readFile(new URL('../public/styles.css', import.meta.url), 'utf8');
   assert.match(css, /\.project-panel \.list-item,\n\.video-panel \.list-item \{[\s\S]*padding-left: 12px;[\s\S]*padding-right: 12px;/);
   assert.match(css, /\.project-panel \.list,\n\.video-panel \.list \{[\s\S]*height: calc\(100% - 28px\);[\s\S]*max-height: none;[\s\S]*overflow-y: scroll;[\s\S]*padding-left: 10px;[\s\S]*padding-right: 10px;/);
-  assert.match(css, /\.list::-webkit-scrollbar-track \{[\s\S]*background: var\(--scrollbar-track\);/);
+  assert.match(css, /\.list::-webkit-scrollbar-track,\n\.manager-scroll::-webkit-scrollbar-track \{[\s\S]*background: var\(--scrollbar-track\);/);
 });
 
 test('save button stack uses a narrow fixed control column', async () => {
@@ -27,8 +27,18 @@ test('project and video names both render ellipsis', async () => {
 
 test('label manager series rows are taller without changing annotation rows', async () => {
   const css = await readFile(new URL('../public/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\.series-panel \.list \{[\s\S]*height: calc\(100% - 42px\);[\s\S]*max-height: none;[\s\S]*overflow-y: scroll;[\s\S]*padding-left: 0;[\s\S]*padding-right: 10px;/);
   assert.match(css, /\.series-panel \.list-item \{[\s\S]*flex: 0 0 68px;[\s\S]*height: 68px;[\s\S]*display: grid;[\s\S]*grid-template-rows: 1fr 1fr;[\s\S]*padding: 10px 14px;/);
   assert.match(css, /\.project-panel \.list-item,[\s\S]*\.video-panel \.list-item \{[\s\S]*flex: 0 0 38px;/);
+});
+
+test('label manager detail keeps a full-height permanent scrollbar', async () => {
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../public/styles.css', import.meta.url), 'utf8');
+  assert.match(html, /<section class="manager-detail">\s*<div class="manager-scroll">[\s\S]*<\/div>\s*<\/section>/);
+  assert.match(css, /\.manager-detail \{[\s\S]*padding: 16px 10px 16px 16px;[\s\S]*overflow: hidden;/);
+  assert.match(css, /\.manager-scroll \{[\s\S]*height: 100%;[\s\S]*overflow-x: hidden;[\s\S]*overflow-y: scroll;[\s\S]*padding-right: 10px;[\s\S]*scrollbar-gutter: stable;/);
+  assert.match(css, /\.list::-webkit-scrollbar-track,\n\.manager-scroll::-webkit-scrollbar-track \{[\s\S]*background: var\(--scrollbar-track\);/);
 });
 
 test('delete series button aligns with series form inputs', async () => {

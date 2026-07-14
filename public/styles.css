@@ -387,21 +387,30 @@ select:focus-visible {
   padding-right: 10px;
 }
 
+.series-panel .list {
+  height: calc(100% - 42px);
+  max-height: none;
+  overflow-y: scroll;
+  padding-left: 0;
+  padding-right: 10px;
+}
+
 .list::-webkit-scrollbar,
 .series-grid::-webkit-scrollbar,
-.manager-detail::-webkit-scrollbar {
+.manager-scroll::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
 
-.list::-webkit-scrollbar-track {
+.list::-webkit-scrollbar-track,
+.manager-scroll::-webkit-scrollbar-track {
   border-radius: 99px;
   background: var(--scrollbar-track);
 }
 
 .list::-webkit-scrollbar-thumb,
 .series-grid::-webkit-scrollbar-thumb,
-.manager-detail::-webkit-scrollbar-thumb {
+.manager-scroll::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 99px;
   background: var(--scrollbar-thumb);
@@ -738,9 +747,18 @@ video {
 .manager-detail {
   min-width: 0;
   min-height: 0;
-  padding: 16px;
-  overflow: auto;
+  padding: 16px 10px 16px 16px;
+  overflow: hidden;
   font-size: 14px;
+}
+
+.manager-scroll {
+  height: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  padding-right: 10px;
+  scrollbar-gutter: stable;
 }
 
 .manager-head {

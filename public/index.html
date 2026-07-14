@@ -79,23 +79,25 @@
             <div class="list" id="seriesList"></div>
           </aside>
           <section class="manager-detail">
-            <div class="manager-head">
-              <div>
-                <div class="panel-title">系列设置</div>
-                <p>系列停用后不会出现在标注页；删除系列会删除各项目 CSV 对应列。</p>
+            <div class="manager-scroll">
+              <div class="manager-head">
+                <div>
+                  <div class="panel-title">系列设置</div>
+                  <p>系列停用后不会出现在标注页；删除系列会删除各项目 CSV 对应列。</p>
+                </div>
+                <button class="button dark" id="saveConfig">保存标签配置</button>
               </div>
-              <button class="button dark" id="saveConfig">保存标签配置</button>
+              <form class="series-form" id="seriesForm"></form>
+              <div class="table-head">
+                <span>标签名 / 定义</span>
+                <span>颜色</span>
+                <span>快捷键</span>
+                <span>状态</span>
+                <span></span>
+              </div>
+              <div id="labelRows"></div>
+              <button class="button secondary add-label" id="addLabel">新增标签</button>
             </div>
-            <form class="series-form" id="seriesForm"></form>
-            <div class="table-head">
-              <span>标签名 / 定义</span>
-              <span>颜色</span>
-              <span>快捷键</span>
-              <span>状态</span>
-              <span></span>
-            </div>
-            <div id="labelRows"></div>
-            <button class="button secondary add-label" id="addLabel">新增标签</button>
           </section>
         </section>
       </main>

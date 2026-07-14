@@ -403,6 +403,7 @@ select:focus-visible {
 }
 
 .list::-webkit-scrollbar-track,
+.series-grid::-webkit-scrollbar-track,
 .manager-scroll::-webkit-scrollbar-track {
   border-radius: 99px;
   background: var(--scrollbar-track);
@@ -624,8 +625,10 @@ video {
   grid-template-columns: repeat(auto-fit, minmax(188px, 1fr));
   align-content: start;
   gap: 10px;
-  overflow: auto;
-  padding-right: 2px;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  padding-right: 12px;
+  scrollbar-gutter: stable;
 }
 
 .series-card {

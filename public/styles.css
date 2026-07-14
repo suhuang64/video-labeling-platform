@@ -513,8 +513,8 @@ select:focus-visible {
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-rows: 44px minmax(0, 1fr) 202px;
-  gap: 12px;
+  grid-template-rows: 44px minmax(0, 1fr) 30px 202px;
+  gap: 8px;
 }
 
 .video-toolbar {
@@ -593,19 +593,20 @@ video {
 }
 
 .video-hints {
-  position: absolute;
-  left: 12px;
-  bottom: 10px;
-  max-width: calc(100% - 24px);
-  padding: 5px 8px;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
   overflow: hidden;
-  border: 1px solid rgba(203, 213, 225, 0.18);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--video-hint-bg);
-  color: #dbe3ea;
+  background: var(--surface);
+  color: var(--muted);
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: SFMono-Regular, Menlo, Consolas, monospace;
+  box-shadow: var(--shadow-sm);
 }
 
 .label-console {
@@ -622,13 +623,20 @@ video {
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(188px, 1fr));
-  align-content: start;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  align-items: start;
   gap: 10px;
   overflow-x: hidden;
   overflow-y: scroll;
   padding-right: 12px;
   scrollbar-gutter: stable;
+}
+
+.series-masonry-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .series-card {

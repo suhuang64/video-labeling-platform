@@ -90,6 +90,11 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', handleHotkeys);
+  window.addEventListener('resize', () => {
+    if (state.view === 'annotate') {
+      renderAnnotationLabels();
+    }
+  });
 }
 
 function loadPreferences() {
@@ -223,8 +228,7 @@ function renderVideoProgress() {
 
 function renderAnnotationLabels() {
   const activeSeries = sortedSeries().filter((series) => series.enabled);
-  els.seriesGrid.innerHTML = activeSeries.map((series) => renderSeriesCard(series)).join('')
-    || '<div class="empty-copy">没有启用的标签系列</div>';
+  els.seriesGrid.innerHTML = renderMasonrySeries(activeSeries);
 
   els.seriesGrid.querySelectorAll('[data-series][data-label]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -234,6 +238,30 @@ function renderAnnotationLabels() {
       renderAnnotationLabels();
     });
   });
+}
+
+function renderMasonrySeries(seriesList) {
+  if (!seriesList.length) {
+    return '<div class="empty-copy">没有启用的标签系列</div>';
+  }
+
+  const gridWidth = Math.max(els.seriesGrid.clientWidth - 12, 250);
+  const columnCount = Math.max(1, Math.floor((gridWidth + 10) / 260));
+  const columns = Array.from({ length: columnCount }, () => ({ weight: 0, cards: [] }));
+
+  seriesList.forEach((series) => {
+    const activeLabelCount = sortedLabels(series).filter((label) => label.enabled).length;
+    const selectedValue = state.draftLabels[series.name] || '';
+    const hasDisabledValue = selectedValue && !sortedLabels(series).some((label) => label.enabled && label.name === selectedValue);
+    const weight = 52 + Math.ceil((activeLabelCount + (hasDisabledValue ? 1 : 0)) / 3) * 40;
+    const target = columns.reduce((best, column) => (column.weight < best.weight ? column : best), columns[0]);
+    target.cards.push(renderSeriesCard(series));
+    target.weight += weight;
+  });
+
+  return columns.map((column) => (
+    `<div class="series-masonry-column">${column.cards.join('')}</div>`
+  )).join('');
 }
 
 function renderSeriesCard(series) {

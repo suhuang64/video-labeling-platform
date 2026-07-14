@@ -383,7 +383,7 @@ select:focus-visible {
   height: calc(100% - 28px);
   max-height: none;
   overflow-y: scroll;
-  padding-left: 10px;
+  padding-left: 0;
   padding-right: 10px;
 }
 
@@ -435,8 +435,8 @@ select:focus-visible {
   height: 38px;
   min-height: 38px;
   max-height: 38px;
-  padding-left: 12px;
-  padding-right: 12px;
+  padding-left: 10px;
+  padding-right: 10px;
 }
 
 .list-item:hover {

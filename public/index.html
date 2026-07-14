@@ -16,20 +16,17 @@
             <span>Endoscopic clip console</span>
           </div>
         </div>
-        <div class="nav-cluster">
-          <button class="theme-switch" id="themeToggle" type="button" aria-label="切换为暗黑主题" aria-pressed="false">
-            <span class="theme-label light">LIGHT</span>
-            <span class="switch-track" aria-hidden="true">
-              <span class="switch-thumb"></span>
-            </span>
-            <span class="theme-label dark">DARK</span>
-          </button>
-          <nav class="tabs" aria-label="页面">
-            <button class="tab active" data-view="annotate">数据标注</button>
-            <button class="tab" data-view="labels">标签管理</button>
-          </nav>
-        </div>
-        <div class="status-line" id="statusLine">正在载入</div>
+        <nav class="tabs" aria-label="页面">
+          <button class="tab active" data-view="annotate">数据标注</button>
+          <button class="tab" data-view="labels">标签管理</button>
+        </nav>
+        <button class="theme-switch" id="themeToggle" type="button" aria-label="切换为暗黑主题" aria-pressed="false">
+          <span class="theme-label light">LIGHT</span>
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+          <span class="theme-label dark">DARK</span>
+        </button>
       </header>
 
       <main class="page">
@@ -39,19 +36,22 @@
             <div class="list" id="projectList"></div>
           </aside>
           <aside class="panel video-panel">
-            <div class="panel-title">视频</div>
+            <div class="panel-title">视频 <span class="title-progress" id="videoProgress">已标注 0/0</span></div>
             <div class="list" id="videoList"></div>
           </aside>
           <section class="main-console">
             <div class="video-toolbar">
-              <label class="toggle-control">
-                <input type="checkbox" id="autoPlayToggle">
-                <span>自动播放</span>
-              </label>
-              <label class="toggle-control">
-                <input type="checkbox" id="loopPlayToggle">
-                <span>循环播放</span>
-              </label>
+              <div class="status-line" id="statusLine" hidden></div>
+              <div class="playback-options">
+                <label class="toggle-control">
+                  <input type="checkbox" id="autoPlayToggle">
+                  <span>自动播放</span>
+                </label>
+                <label class="toggle-control">
+                  <input type="checkbox" id="loopPlayToggle">
+                  <span>循环播放</span>
+                </label>
+              </div>
             </div>
             <div class="video-stage">
               <video id="videoPlayer" controls preload="metadata"></video>

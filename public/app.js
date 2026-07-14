@@ -27,6 +27,7 @@ const els = {
   },
   projectList: document.querySelector('#projectList'),
   videoList: document.querySelector('#videoList'),
+  videoProgress: document.querySelector('#videoProgress'),
   videoPlayer: document.querySelector('#videoPlayer'),
   videoStage: document.querySelector('.video-stage'),
   autoPlayToggle: document.querySelector('#autoPlayToggle'),
@@ -176,6 +177,7 @@ function render() {
   renderTabs();
   renderProjects();
   renderVideos();
+  renderVideoProgress();
   renderAnnotationLabels();
   renderLabelManager();
   updateStatus();
@@ -211,6 +213,12 @@ function renderVideos() {
   els.videoList.querySelectorAll('[data-video]').forEach((button) => {
     button.addEventListener('click', () => selectVideo(button.dataset.video));
   });
+}
+
+function renderVideoProgress() {
+  const total = state.videos.length;
+  const done = state.videos.filter((video) => video.annotated).length;
+  els.videoProgress.textContent = `已标注 ${done}/${total}`;
 }
 
 function renderAnnotationLabels() {
@@ -389,6 +397,11 @@ function deleteLabel(labelId) {
 
 async function saveLabelConfig() {
   updateSelectedSeries(false);
+  const validation = validateLabelsConfig();
+  if (!validation.valid) {
+    alert(validation.message);
+    return;
+  }
   await api('/api/labels', {
     method: 'PUT',
     body: JSON.stringify(state.labelsConfig),
@@ -397,7 +410,7 @@ async function saveLabelConfig() {
   if (state.selectedProject) {
     await selectProject(state.selectedProject);
   }
-  toast('标签配置已保存并迁移 CSV');
+  alert('标签配置已保存并迁移 CSV');
 }
 
 async function saveCurrent(goNext) {
@@ -501,18 +514,37 @@ function sortedLabels(series) {
   return [...(series?.labels ?? [])].sort((a, b) => a.order - b.order);
 }
 
-function updateStatus() {
-  if (state.view !== 'annotate') {
-    els.statusLine.hidden = true;
-    els.statusLine.textContent = '';
-    return;
+function validateLabelsConfig() {
+  const seriesNameMap = new Map();
+  for (const series of state.labelsConfig.series) {
+    const seriesName = series.name.trim();
+    if (!seriesName) {
+      return { valid: false, message: '标签系列名不能为空' };
+    }
+    if (seriesNameMap.has(seriesName)) {
+      return { valid: false, message: `标签系列名不能重复：${seriesName}` };
+    }
+    seriesNameMap.set(seriesName, true);
+
+    const labelNameMap = new Map();
+    for (const label of series.labels ?? []) {
+      const labelName = label.name.trim();
+      if (!labelName) {
+        return { valid: false, message: `标签系列「${seriesName}」内的标签名不能为空` };
+      }
+      if (labelNameMap.has(labelName)) {
+        return { valid: false, message: `标签系列「${seriesName}」内标签名不能重复：${labelName}` };
+      }
+      labelNameMap.set(labelName, true);
+    }
   }
-  els.statusLine.hidden = false;
-  const total = state.videos.length;
-  const done = state.videos.filter((video) => video.annotated).length;
-  els.statusLine.textContent = state.selectedProject
-    ? `${state.selectedProject} · 已标注 ${done}/${total}`
-    : '未选择项目';
+  return { valid: true, message: '' };
+}
+
+function updateStatus() {
+  if (!els.statusLine.textContent) {
+    els.statusLine.hidden = true;
+  }
 }
 
 async function api(path, options = {}) {
@@ -530,7 +562,11 @@ async function api(path, options = {}) {
 function toast(message) {
   els.statusLine.hidden = false;
   els.statusLine.textContent = message;
-  setTimeout(updateStatus, 1500);
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => {
+    els.statusLine.textContent = '';
+    els.statusLine.hidden = true;
+  }, 3000);
 }
 
 function uniqueId(prefix) {

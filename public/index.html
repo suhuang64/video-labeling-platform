@@ -16,10 +16,19 @@
             <span>Endoscopic clip console</span>
           </div>
         </div>
-        <nav class="tabs" aria-label="页面">
-          <button class="tab active" data-view="annotate">数据标注</button>
-          <button class="tab" data-view="labels">标签管理</button>
-        </nav>
+        <div class="nav-cluster">
+          <button class="theme-switch" id="themeToggle" type="button" aria-label="切换为暗黑主题" aria-pressed="false">
+            <span class="theme-label light">LIGHT</span>
+            <span class="switch-track" aria-hidden="true">
+              <span class="switch-thumb"></span>
+            </span>
+            <span class="theme-label dark">DARK</span>
+          </button>
+          <nav class="tabs" aria-label="页面">
+            <button class="tab active" data-view="annotate">数据标注</button>
+            <button class="tab" data-view="labels">标签管理</button>
+          </nav>
+        </div>
         <div class="status-line" id="statusLine">正在载入</div>
       </header>
 

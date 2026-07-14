@@ -14,10 +14,12 @@ const state = {
   draftLabels: {},
   autoPlay: false,
   loopPlay: false,
+  theme: 'light',
 };
 
 const els = {
   statusLine: document.querySelector('#statusLine'),
+  themeToggle: document.querySelector('#themeToggle'),
   tabs: [...document.querySelectorAll('.tab')],
   views: {
     annotate: document.querySelector('#annotateView'),
@@ -45,7 +47,9 @@ const els = {
 init();
 
 async function init() {
+  loadPreferences();
   bindEvents();
+  applyPreferences();
   await loadLabels();
   await loadProjects();
   render();
@@ -66,8 +70,14 @@ function bindEvents() {
   els.addSeries.addEventListener('click', addSeries);
   els.saveConfig.addEventListener('click', saveLabelConfig);
   els.addLabel.addEventListener('click', addLabel);
+  els.themeToggle.addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    savePreferences();
+  });
   els.autoPlayToggle.addEventListener('change', () => {
     state.autoPlay = els.autoPlayToggle.checked;
+    savePreferences();
     if (state.autoPlay && state.selectedVideoPath) {
       els.videoPlayer.play().catch(() => {});
     }
@@ -75,9 +85,51 @@ function bindEvents() {
   els.loopPlayToggle.addEventListener('change', () => {
     state.loopPlay = els.loopPlayToggle.checked;
     els.videoPlayer.loop = state.loopPlay;
+    savePreferences();
   });
 
   document.addEventListener('keydown', handleHotkeys);
+}
+
+function loadPreferences() {
+  const preferences = readPreferences();
+  state.theme = preferences.theme === 'dark' ? 'dark' : 'light';
+  state.autoPlay = Boolean(preferences.autoPlay);
+  state.loopPlay = Boolean(preferences.loopPlay);
+}
+
+function applyPreferences() {
+  applyTheme();
+  els.autoPlayToggle.checked = state.autoPlay;
+  els.loopPlayToggle.checked = state.loopPlay;
+  els.videoPlayer.loop = state.loopPlay;
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme;
+  const isDark = state.theme === 'dark';
+  els.themeToggle.setAttribute('aria-pressed', String(isDark));
+  els.themeToggle.setAttribute('aria-label', isDark ? '切换为白色主题' : '切换为暗黑主题');
+}
+
+function readPreferences() {
+  try {
+    return JSON.parse(localStorage.getItem('annotationPlatformPreferences') || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function savePreferences() {
+  try {
+    localStorage.setItem('annotationPlatformPreferences', JSON.stringify({
+      theme: state.theme,
+      autoPlay: state.autoPlay,
+      loopPlay: state.loopPlay,
+    }));
+  } catch {
+    // Keep annotation usable when browser storage is unavailable.
+  }
 }
 
 async function loadLabels() {

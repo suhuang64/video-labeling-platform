@@ -46,3 +46,21 @@ test('label manager series items render as two text rows only', async () => {
   const renderSeriesList = app.match(/function renderSeriesList\(\) \{[\s\S]*?\n\}/)?.[0] ?? '';
   assert.doesNotMatch(renderSeriesList, /<br>/);
 });
+
+test('top navigation includes a theme switch before page tabs', async () => {
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<div class="nav-cluster">[\s\S]*id="themeToggle"[\s\S]*<nav class="tabs"/);
+});
+
+test('theme and playback preferences persist to browser storage', async () => {
+  const app = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /function loadPreferences\(\) \{[\s\S]*state\.theme[\s\S]*state\.autoPlay[\s\S]*state\.loopPlay/);
+  assert.match(app, /localStorage\.setItem\('annotationPlatformPreferences'[\s\S]*theme: state\.theme,[\s\S]*autoPlay: state\.autoPlay,[\s\S]*loopPlay: state\.loopPlay/);
+});
+
+test('dark theme tokens and switch styles are defined', async () => {
+  const css = await readFile(new URL('../public/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-theme="dark"\] \{[\s\S]*--bg: #[0-9a-f]{6};[\s\S]*--surface: #[0-9a-f]{6};[\s\S]*--switch-bg:/);
+  assert.match(css, /\.theme-switch \{[\s\S]*grid-template-columns: 42px 64px 42px;/);
+  assert.match(css, /\[data-theme="dark"\] \.switch-thumb \{[\s\S]*transform: translateX\(34px\);/);
+});

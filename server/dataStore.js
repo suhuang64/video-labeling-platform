@@ -73,8 +73,7 @@ export function createDataStore(rootDir) {
         const relativePath = `${project}/${entry.name}`;
         const labels = rowMap.get(relativePath) ?? {};
         const annotated = activeSeries.length > 0
-          ? activeSeries.every((name) => Boolean(labels[name]))
-          : Boolean(rowMap.get(relativePath));
+          && activeSeries.every((name) => Boolean(labels[name]));
         return {
           name: entry.name,
           path: relativePath,

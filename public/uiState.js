@@ -1,5 +1,9 @@
-export function statusShortText(annotated) {
-  return annotated ? '已' : '未';
+export function statusShortText(annotationStatus) {
+  return {
+    full: '全',
+    partial: '半',
+    none: '未',
+  }[annotationStatus] ?? (annotationStatus ? '全' : '未');
 }
 
 export function toggleSeriesLabel(draftLabels, seriesName, labelName) {
@@ -11,4 +15,3 @@ export function toggleSeriesLabel(draftLabels, seriesName, labelName) {
   }
   return next;
 }
-

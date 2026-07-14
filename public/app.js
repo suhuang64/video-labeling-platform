@@ -222,7 +222,7 @@ function renderProjects() {
 function renderVideos() {
   els.videoList.innerHTML = state.videos.map((video) => (
     `<button class="list-item video-item ${video.path === state.selectedVideoPath ? 'active' : ''}" data-video="${escapeHtml(video.path)}">
-      <span class="badge ${video.annotated ? 'done' : 'todo'}">${statusShortText(video.annotated)}</span>
+      <span class="badge ${badgeClass(video.annotationStatus)}">${statusShortText(video.annotationStatus)}</span>
       <strong>${escapeHtml(video.name)}</strong>
     </button>`
   )).join('') || '<div class="empty-copy">当前项目没有视频</div>';
@@ -230,6 +230,14 @@ function renderVideos() {
   els.videoList.querySelectorAll('[data-video]').forEach((button) => {
     button.addEventListener('click', () => selectVideo(button.dataset.video));
   });
+}
+
+function badgeClass(annotationStatus) {
+  return {
+    full: 'done',
+    partial: 'partial',
+    none: 'empty',
+  }[annotationStatus] ?? 'empty';
 }
 
 function renderVideoProgress() {

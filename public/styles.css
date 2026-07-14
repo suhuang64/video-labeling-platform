@@ -499,9 +499,15 @@ select:focus-visible {
   color: var(--primary-strong);
 }
 
+.badge.partial,
 .badge.todo {
   background: var(--amber-soft);
   color: var(--amber);
+}
+
+.badge.empty {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .empty-copy {

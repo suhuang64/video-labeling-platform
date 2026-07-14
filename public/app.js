@@ -206,7 +206,7 @@ function renderLabelManager() {
 function renderSeriesList() {
   els.seriesList.innerHTML = sortedSeries().map((series) => (
     `<button class="list-item ${series.id === state.selectedSeriesId ? 'active' : ''}" data-series-select="${escapeAttr(series.id)}">
-      <strong>${escapeHtml(series.name)}</strong><br>
+      <strong>${escapeHtml(series.name)}</strong>
       <span>${series.enabled ? '启用' : '停用'} · 排序 ${series.order}</span>
     </button>`
   )).join('') || '<div class="empty-copy">还没有标签系列</div>';
@@ -450,6 +450,12 @@ function sortedLabels(series) {
 }
 
 function updateStatus() {
+  if (state.view !== 'annotate') {
+    els.statusLine.hidden = true;
+    els.statusLine.textContent = '';
+    return;
+  }
+  els.statusLine.hidden = false;
   const total = state.videos.length;
   const done = state.videos.filter((video) => video.annotated).length;
   els.statusLine.textContent = state.selectedProject
@@ -470,6 +476,7 @@ async function api(path, options = {}) {
 }
 
 function toast(message) {
+  els.statusLine.hidden = false;
   els.statusLine.textContent = message;
   setTimeout(updateStatus, 1500);
 }

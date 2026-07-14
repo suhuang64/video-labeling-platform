@@ -1,0 +1,512 @@
+:root {
+  --scope-black: #101417;
+  --sterile-white: #f7f9f8;
+  --instrument-steel: #d9e0df;
+  --endoscope-teal: #157f68;
+  --specimen-amber: #c9821f;
+  --inactive-slate: #6c7a7a;
+  --ink: #17201f;
+  --muted: #657371;
+  --panel: #ffffff;
+  --danger: #b8442f;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--sterile-white);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.topbar {
+  height: 58px;
+  display: grid;
+  grid-template-columns: 260px auto 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--instrument-steel);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #cce7de 0 24%, var(--endoscope-teal) 25% 42%, var(--scope-black) 43%);
+}
+
+.brand strong,
+.brand span {
+  display: block;
+}
+
+.brand span,
+.status-line,
+.panel-title,
+.video-hints,
+.manager-head p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.tab,
+.button,
+.icon-button,
+.label-pill {
+  border: 1px solid var(--instrument-steel);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.tab {
+  height: 34px;
+  padding: 0 16px;
+}
+
+.tab.active {
+  background: var(--scope-black);
+  border-color: var(--scope-black);
+  color: white;
+}
+
+.status-line {
+  justify-self: end;
+}
+
+.page {
+  height: calc(100vh - 58px);
+}
+
+.view {
+  display: none;
+  height: 100%;
+}
+
+.view.active {
+  display: grid;
+}
+
+.workspace {
+  grid-template-columns: minmax(172px, 14%) minmax(206px, calc(14% + 34px)) 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+}
+
+.panel,
+.manager-detail,
+.label-console {
+  background: var(--panel);
+  border: 1px solid var(--instrument-steel);
+  border-radius: 8px;
+}
+
+.panel {
+  min-width: 0;
+  height: 100%;
+  padding: 10px;
+  overflow: hidden;
+}
+
+.panel-title {
+  margin-bottom: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-height: calc(100% - 28px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.list-item {
+  width: 100%;
+  height: 38px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px;
+  text-align: left;
+  background: transparent;
+  overflow: hidden;
+}
+
+.project-panel .list-item,
+.video-panel .list-item {
+  flex: 0 0 38px;
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+}
+
+.list-item.active {
+  border-color: #9fcabe;
+  background: #e5f3ef;
+}
+
+.list-item strong,
+.mono {
+  font-family: SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.list-item strong,
+.list-item span {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.video-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.series-panel .list-item {
+  flex: 0 0 100px;
+  height: 100px;
+  min-height: 100px;
+  max-height: 100px;
+}
+
+.badge {
+  border-radius: 99px;
+  width: 24px;
+  padding: 2px 0;
+  font-size: 11px;
+  text-align: center;
+}
+
+.badge.done {
+  color: var(--endoscope-teal);
+  background: #e1f1eb;
+}
+
+.badge.todo {
+  color: #8a5b08;
+  background: #faecd2;
+}
+
+.main-console {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 42px minmax(0, 1fr) 184px;
+  gap: 10px;
+}
+
+.video-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid var(--instrument-steel);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.toggle-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  user-select: none;
+}
+
+.toggle-control input {
+  accent-color: var(--endoscope-teal);
+}
+
+.video-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--scope-black);
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.empty-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #adbbba;
+}
+
+.video-stage.has-video .empty-state {
+  display: none;
+}
+
+.video-hints {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: rgba(16, 20, 23, 0.72);
+  color: #d8e0df;
+  font-family: SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.label-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  gap: 12px;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.series-grid {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  overflow: auto;
+}
+
+.series-card {
+  min-width: 0;
+}
+
+.series-name {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.label-pill {
+  min-height: 32px;
+  padding: 5px 9px;
+}
+
+.label-pill.selected {
+  border-color: var(--pill-color, var(--endoscope-teal));
+  box-shadow: inset 0 0 0 2px var(--pill-color, var(--endoscope-teal));
+}
+
+.label-pill.disabled-value {
+  color: var(--inactive-slate);
+  background: #eef1f0;
+  cursor: default;
+}
+
+.hotkey {
+  margin-left: 5px;
+  color: var(--muted);
+  font-family: SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+.save-stack {
+  width: 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-self: end;
+  align-items: stretch;
+}
+
+.button {
+  min-height: 34px;
+  padding: 0 12px;
+}
+
+.button.primary {
+  border-color: #9fcabe;
+  background: #e5f3ef;
+}
+
+.button.dark {
+  border-color: var(--scope-black);
+  background: var(--scope-black);
+  color: white;
+}
+
+.button.secondary {
+  background: #f9fbfa;
+}
+
+.label-manager {
+  grid-template-columns: 300px 1fr;
+  gap: 10px;
+  padding: 10px;
+}
+
+.row-title,
+.manager-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.icon-button {
+  width: 30px;
+  height: 30px;
+}
+
+.manager-detail {
+  min-width: 0;
+  padding: 14px;
+  overflow: auto;
+}
+
+.manager-head {
+  margin-bottom: 14px;
+}
+
+.manager-head p {
+  margin: 4px 0 0;
+}
+
+.series-form {
+  display: grid;
+  grid-template-columns: 1fr 90px 90px 1fr auto;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+#deleteSeries {
+  align-self: end;
+  height: 34px;
+  min-height: 34px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.field input,
+.field textarea,
+.field select {
+  min-height: 34px;
+  border: 1px solid var(--instrument-steel);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: white;
+  color: var(--ink);
+}
+
+.table-head,
+.label-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 110px 90px 100px 80px;
+  gap: 8px;
+  align-items: center;
+}
+
+.table-head {
+  padding: 8px 0;
+  color: var(--muted);
+  border-bottom: 1px solid var(--instrument-steel);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.label-row {
+  padding: 9px 0;
+  border-bottom: 1px solid #edf0ef;
+}
+
+.label-row input,
+.label-row textarea,
+.label-row select {
+  width: 100%;
+  border: 1px solid var(--instrument-steel);
+  border-radius: 6px;
+  padding: 6px;
+}
+
+.name-stack {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 6px;
+}
+
+.danger {
+  border-color: #e5b6aa;
+  color: var(--danger);
+}
+
+.add-label {
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .workspace,
+  .label-manager {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  .main-console {
+    min-height: 70vh;
+  }
+
+  .topbar {
+    grid-template-columns: 1fr;
+    height: auto;
+    padding: 10px;
+  }
+
+  .page {
+    height: auto;
+  }
+}

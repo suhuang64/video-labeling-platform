@@ -19,14 +19,18 @@
 ## 技术栈
 
 - Node.js 原生 HTTP 服务
+- Vue 3 + `<script setup>`
+- Element Plus
+- Vite
 - HTML / CSS / JavaScript
-- 无第三方运行时依赖
+- 依赖安装在当前项目目录，不需要全局安装
 
 ## 快速开始
 
 确认已安装 Node.js，然后在项目根目录运行：
 
 ```bash
+npm install
 npm run dev
 ```
 
@@ -40,6 +44,13 @@ http://localhost:5173/
 
 ```bash
 PORT=3000 npm run dev
+```
+
+生产构建：
+
+```bash
+npm run build
+npm start
 ```
 
 ## 目录结构

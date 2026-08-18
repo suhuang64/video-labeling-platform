@@ -73,16 +73,12 @@ export function createDataStore(rootDir) {
         const relativePath = `${project}/${entry.name}`;
         const labels = rowMap.get(relativePath) ?? {};
         const filledSeries = activeSeries.filter((name) => Boolean(labels[name])).length;
-        const annotationStatus = activeSeries.length > 0 && filledSeries === activeSeries.length
-          ? 'full'
-          : filledSeries > 0
-            ? 'partial'
-            : 'none';
+        const annotated = filledSeries > 0;
         return {
           name: entry.name,
           path: relativePath,
-          annotated: annotationStatus === 'full',
-          annotationStatus,
+          annotated,
+          annotationStatus: annotated ? 'annotated' : 'unannotated',
           labels: Object.fromEntries(Object.entries(labels).filter(([key]) => key !== '路径')),
         };
       })

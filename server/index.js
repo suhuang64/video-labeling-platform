@@ -3,14 +3,17 @@ import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createServer as createViteServer } from 'vite';
 
 import { createDataStore, safeMediaPath } from './dataStore.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const rootDir = resolve(__dirname, '..');
 const publicDir = join(rootDir, 'public');
+const distDir = join(rootDir, 'dist');
 const store = createDataStore(rootDir);
 const port = Number(process.env.PORT || 5173);
+const isProduction = process.env.NODE_ENV === 'production';
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -23,7 +26,25 @@ const mimeTypes = {
   '.mkv': 'video/x-matroska',
 };
 
-const server = createServer(async (request, response) => {
+const vite = isProduction
+  ? null
+  : await createViteServer({
+    configFile: resolve(rootDir, 'vite.config.js'),
+    root: publicDir,
+    server: {
+      middlewareMode: true,
+      hmr: false,
+    },
+    appType: 'spa',
+  });
+
+const server = createServer((request, response) => {
+  handleRequest(request, response).catch((error) => {
+    if (!response.headersSent) sendJson(response, 500, { error: error.message });
+  });
+});
+
+async function handleRequest(request, response) {
   try {
     const url = new URL(request.url, `http://${request.headers.host}`);
     if (url.pathname.startsWith('/api/')) {
@@ -34,11 +55,19 @@ const server = createServer(async (request, response) => {
       await serveMedia(request, response, decodeURIComponent(url.pathname.slice('/media/'.length)));
       return;
     }
-    await serveStatic(response, url.pathname === '/' ? '/index.html' : url.pathname);
+    if (vite) {
+      vite.middlewares.handle(request, response, (error) => {
+        if (!error) return;
+        vite.ssrFixStacktrace(error);
+        if (!response.headersSent) sendJson(response, 500, { error: error.message });
+      });
+      return;
+    }
+    await serveStatic(response, url.pathname === '/' ? '/index.html' : url.pathname, distDir, publicDir);
   } catch (error) {
-    sendJson(response, 500, { error: error.message });
+    if (!response.headersSent) sendJson(response, 500, { error: error.message });
   }
-});
+}
 
 server.listen(port, () => {
   console.log(`Video labeling platform running at http://localhost:${port}`);
@@ -85,13 +114,13 @@ async function handleApi(request, response, url) {
   sendJson(response, 404, { error: 'Not found' });
 }
 
-async function serveStatic(response, pathname) {
-  const filePath = resolve(publicDir, `.${decodeURIComponent(pathname)}`);
-  if (!filePath.startsWith(publicDir)) {
+async function serveStatic(response, pathname, staticDir, fallbackDir) {
+  const filePath = resolve(staticDir, `.${decodeURIComponent(pathname)}`);
+  if (!filePath.startsWith(staticDir)) {
     sendJson(response, 403, { error: 'Forbidden' });
     return;
   }
-  await pipeFile(response, filePath);
+  await pipeFile(response, filePath, fallbackDir);
 }
 
 async function serveMedia(request, response, relativePath) {
@@ -122,15 +151,16 @@ async function serveMedia(request, response, relativePath) {
   createReadStream(filePath, { start, end }).pipe(response);
 }
 
-async function pipeFile(response, filePath) {
+async function pipeFile(response, filePath, fallbackDir = publicDir) {
   try {
     await stat(filePath);
     response.writeHead(200, { 'Content-Type': mimeTypes[extname(filePath).toLowerCase()] || 'application/octet-stream' });
     createReadStream(filePath).pipe(response);
   } catch (error) {
     if (error.code === 'ENOENT') {
+      const fallbackPath = join(fallbackDir, 'index.html');
       response.writeHead(200, { 'Content-Type': mimeTypes['.html'] });
-      createReadStream(join(publicDir, 'index.html')).pipe(response);
+      createReadStream(fallbackPath).pipe(response);
       return;
     }
     throw error;
@@ -149,4 +179,3 @@ function sendJson(response, status, payload) {
   response.writeHead(status, { 'Content-Type': mimeTypes['.json'] });
   response.end(JSON.stringify(payload));
 }
-

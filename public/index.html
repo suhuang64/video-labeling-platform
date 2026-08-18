@@ -3,105 +3,11 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>视频标注平台</title>
-    <link rel="stylesheet" href="/styles.css">
+    <meta name="theme-color" content="#ffffff">
+    <title>视频标注工作台</title>
   </head>
   <body>
-    <div id="app">
-      <header class="topbar">
-        <div class="brand">
-          <span class="brand-mark"></span>
-          <div>
-            <strong>视频标注平台</strong>
-            <span>Endoscopic clip console</span>
-          </div>
-        </div>
-        <nav class="tabs" aria-label="页面">
-          <button class="tab active" data-view="annotate">数据标注</button>
-          <button class="tab" data-view="labels">标签管理</button>
-        </nav>
-        <button class="theme-switch" id="themeToggle" type="button" aria-label="切换为暗黑主题" aria-pressed="false">
-          <span class="theme-label light">LIGHT</span>
-          <span class="switch-track" aria-hidden="true">
-            <span class="switch-thumb"></span>
-          </span>
-          <span class="theme-label dark">DARK</span>
-        </button>
-      </header>
-
-      <main class="page">
-        <section class="workspace view active" id="annotateView">
-          <aside class="panel project-panel">
-            <div class="panel-title">项目</div>
-            <div class="list" id="projectList"></div>
-          </aside>
-          <aside class="panel video-panel">
-            <div class="panel-title">视频 <span class="title-progress" id="videoProgress">已标注 0/0</span></div>
-            <div class="list" id="videoList"></div>
-          </aside>
-          <section class="main-console">
-            <div class="video-toolbar">
-              <div class="status-line" id="statusLine" hidden></div>
-              <div class="playback-options">
-                <label class="toggle-control">
-                  <input type="checkbox" id="autoPlayToggle">
-                  <span>自动播放</span>
-                </label>
-                <label class="toggle-control">
-                  <input type="checkbox" id="loopPlayToggle">
-                  <span>循环播放</span>
-                </label>
-              </div>
-            </div>
-            <div class="video-stage">
-              <video id="videoPlayer" controls preload="metadata"></video>
-              <div class="empty-state" id="videoEmpty">选择一个视频开始标注</div>
-            </div>
-            <div class="video-hints">Space 播放/暂停 · ←/→ 逐帧 · J/L 快退/快进 · 1/2/3 调速</div>
-            <section class="label-console">
-              <div class="series-grid" id="seriesGrid"></div>
-              <div class="save-stack">
-                <button class="button secondary" id="prevVideo">上一条</button>
-                <button class="button secondary" id="nextVideo">下一条</button>
-                <button class="button primary" id="saveLabel">保存</button>
-                <button class="button dark" id="saveNext">继续</button>
-              </div>
-            </section>
-          </section>
-        </section>
-
-        <section class="label-manager view" id="labelsView">
-          <aside class="panel series-panel">
-            <div class="panel-title row-title">
-              <span>标签系列</span>
-              <button class="icon-button" id="addSeries" title="新增标签系列" aria-label="新增标签系列">+</button>
-            </div>
-            <div class="list" id="seriesList"></div>
-          </aside>
-          <section class="manager-detail">
-            <div class="manager-scroll">
-              <div class="manager-head">
-                <div>
-                  <div class="panel-title">系列设置</div>
-                  <p>系列停用后不会出现在标注页；删除系列会删除各项目 CSV 对应列。</p>
-                </div>
-                <button class="button dark" id="saveConfig">保存标签配置</button>
-              </div>
-              <form class="series-form" id="seriesForm"></form>
-              <div class="table-head">
-                <span>标签名 / 定义</span>
-                <span>颜色</span>
-                <span>快捷键</span>
-                <span>状态</span>
-                <span></span>
-              </div>
-              <div id="labelRows"></div>
-              <button class="button secondary add-label" id="addLabel">新增标签</button>
-            </div>
-          </section>
-        </section>
-      </main>
-    </div>
+    <div id="app" v-cloak></div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

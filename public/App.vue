@@ -84,19 +84,21 @@
       >
         <aside class="panel project-panel">
           <div class="panel-heading panel-heading-separated">
-            <div class="panel-heading-copy">
-              <span class="eyebrow">WORKSPACE</span>
-              <h2>项目</h2>
-              <el-input
-                v-model="projectLocator"
-                class="panel-locate-input"
-                size="small"
-                clearable
-                placeholder="定位"
-                aria-label="定位项目"
-              />
+            <div class="panel-heading-top">
+              <div class="panel-heading-copy">
+                <span class="eyebrow">WORKSPACE</span>
+                <h2>项目</h2>
+              </div>
+              <el-tag size="small" effect="plain">{{ state.projects.length }}</el-tag>
             </div>
-            <el-tag size="small" effect="plain">{{ state.projects.length }}</el-tag>
+            <el-input
+              v-model="projectLocator"
+              class="panel-locate-input"
+              size="small"
+              clearable
+              placeholder="定位"
+              aria-label="定位项目"
+            />
           </div>
           <div class="panel-scroll list-scroll" aria-label="项目列表" @scroll="showListScrollbar">
             <button
@@ -137,55 +139,57 @@
 
         <aside class="panel video-panel">
           <div class="panel-heading panel-heading-separated">
-            <div class="panel-heading-copy">
-              <span class="eyebrow">MEDIA QUEUE</span>
-              <h2>视频</h2>
-              <div class="video-filter-controls">
-                <el-input
-                  v-model="videoLocator"
-                  class="panel-locate-input"
-                  size="small"
-                  clearable
-                  placeholder="定位"
-                  aria-label="定位视频"
-                />
-                <el-select
-                  v-model="videoLabelFilter"
-                  class="video-label-filter-select"
-                  size="small"
-                  clearable
-                  :disabled="!enabledLabelGroups.length"
-                  :placeholder="enabledLabelGroups.length ? '标签' : '暂无标签'"
-                  aria-label="按标签筛选视频"
-                  popper-class="video-label-filter-popper"
-                >
-                  <el-option-group
-                    v-for="group in enabledLabelGroups"
-                    :key="group.id"
-                    :label="group.name"
-                  >
-                    <el-option
-                      v-for="label in group.labels"
-                      :key="label.id"
-                      :label="label.name"
-                      :value="labelFilterValue(group, label)"
-                    >
-                      <span class="video-label-filter-option">
-                        <span class="video-label-filter-dot" :style="{ '--filter-label-color': label.color }"></span>
-                        <span>{{ label.name }}</span>
-                      </span>
-                    </el-option>
-                  </el-option-group>
-                </el-select>
+            <div class="panel-heading-top">
+              <div class="panel-heading-copy">
+                <span class="eyebrow">MEDIA QUEUE</span>
+                <h2>视频</h2>
               </div>
+              <el-tag
+                size="small"
+                effect="plain"
+                :aria-label="`${state.videos.length} 个视频`"
+              >
+                {{ state.videos.length }}
+              </el-tag>
             </div>
-            <el-tag
-              size="small"
-              effect="plain"
-              :aria-label="`${state.videos.length} 个视频`"
-            >
-              {{ state.videos.length }}
-            </el-tag>
+            <div class="video-filter-controls">
+              <el-input
+                v-model="videoLocator"
+                class="panel-locate-input"
+                size="small"
+                clearable
+                placeholder="定位"
+                aria-label="定位视频"
+              />
+              <el-select
+                v-model="videoLabelFilter"
+                class="video-label-filter-select"
+                size="small"
+                clearable
+                :disabled="!enabledLabelGroups.length"
+                :placeholder="enabledLabelGroups.length ? '标签' : '暂无标签'"
+                aria-label="按标签筛选视频"
+                popper-class="video-label-filter-popper"
+              >
+                <el-option-group
+                  v-for="group in enabledLabelGroups"
+                  :key="group.id"
+                  :label="group.name"
+                >
+                  <el-option
+                    v-for="label in group.labels"
+                    :key="label.id"
+                    :label="label.name"
+                    :value="labelFilterValue(group, label)"
+                  >
+                    <span class="video-label-filter-option">
+                      <span class="video-label-filter-dot" :style="{ '--filter-label-color': label.color }"></span>
+                      <span>{{ label.name }}</span>
+                    </span>
+                  </el-option>
+                </el-option-group>
+              </el-select>
+            </div>
           </div>
           <div class="panel-scroll list-scroll" aria-label="视频列表" @scroll="showListScrollbar">
             <button

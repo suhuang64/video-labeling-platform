@@ -467,6 +467,15 @@ select:focus-visible,
   gap: 14px;
 }
 
+.panel-heading-top {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
 .panel-heading > div,
 .section-heading > div,
 .settings-card-heading > div,
@@ -488,7 +497,9 @@ select:focus-visible,
 
 .project-panel .panel-heading,
 .video-panel .panel-heading {
-  align-items: flex-start;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 0;
 }
 
 .project-panel .panel-heading .el-tag,
@@ -498,7 +509,7 @@ select:focus-visible,
 }
 
 .panel-locate-input {
-  width: 104px;
+  width: 100%;
   max-width: 100%;
   min-width: 0;
   flex: 0 0 auto;
@@ -545,10 +556,10 @@ select:focus-visible,
 
 .video-filter-controls > .panel-locate-input,
 .video-filter-controls > .video-label-filter-select {
-  width: 104px;
-  max-width: 104px;
+  width: 0;
+  max-width: none;
   min-width: 0;
-  flex: 1 1 104px;
+  flex: 1 1 0;
   margin-top: 0;
 }
 

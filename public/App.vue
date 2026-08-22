@@ -164,6 +164,7 @@
               <el-select
                 v-model="videoLabelFilter"
                 class="video-label-filter-select"
+                :class="{ 'has-value': Boolean(videoLabelFilter) }"
                 size="small"
                 clearable
                 :disabled="!enabledLabelGroups.length"

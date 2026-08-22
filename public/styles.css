@@ -593,6 +593,10 @@ select:focus-visible,
   color: var(--muted-2);
 }
 
+.video-label-filter-select.has-value .el-select__selected-item {
+  color: var(--text-soft);
+}
+
 .video-label-filter-select .el-select__caret {
   color: var(--muted-2);
   font-size: 12px;

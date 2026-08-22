@@ -1723,8 +1723,9 @@ function cancelLabelPointerDrag() {
 }
 
 function relativeVideo(offset) {
-  const index = state.videos.findIndex((video) => video.path === state.selectedVideoPath);
-  return state.videos[index + offset] || null;
+  const videos = filteredVideos.value;
+  const index = videos.findIndex((video) => video.path === state.selectedVideoPath);
+  return videos[index + offset] || null;
 }
 
 function moveVideo(offset) {
@@ -1733,9 +1734,10 @@ function moveVideo(offset) {
 }
 
 function nextUnannotatedVideo() {
-  const index = state.videos.findIndex((video) => video.path === state.selectedVideoPath);
-  return state.videos.slice(index + 1).find((video) => !video.annotated)
-    || state.videos.find((video) => !video.annotated);
+  const videos = filteredVideos.value;
+  const index = videos.findIndex((video) => video.path === state.selectedVideoPath);
+  return videos.slice(index + 1).find((video) => !video.annotated)
+    || videos.find((video) => !video.annotated);
 }
 
 async function saveCurrent(goNext) {

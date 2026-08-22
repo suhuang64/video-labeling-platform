@@ -534,6 +534,104 @@ select:focus-visible,
   color: var(--muted-2);
 }
 
+.video-filter-controls {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.video-filter-controls > .panel-locate-input,
+.video-filter-controls > .video-label-filter-select {
+  width: 104px;
+  max-width: 104px;
+  min-width: 0;
+  flex: 1 1 104px;
+  margin-top: 0;
+}
+
+.video-label-filter-select .el-select__wrapper {
+  min-height: 26px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--surface-soft) 88%, var(--surface-solid));
+  box-shadow: 0 0 0 1px var(--border) inset;
+  transition: box-shadow 180ms var(--ease-standard), background-color 180ms var(--ease-standard);
+}
+
+.video-label-filter-select .el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--border-strong) inset;
+}
+
+.video-label-filter-select .el-select__wrapper.is-focused {
+  background: var(--surface-solid);
+  box-shadow: 0 0 0 1px var(--primary) inset;
+  outline: none;
+}
+
+.video-label-filter-select .el-select__placeholder,
+.video-label-filter-select .el-select__selected-item {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.video-label-filter-select .el-select__placeholder {
+  color: var(--muted-2);
+}
+
+.video-label-filter-select .el-select__caret {
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.video-label-filter-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.video-label-filter-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--filter-label-color, var(--primary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--filter-label-color, var(--primary)) 14%, transparent);
+}
+
+.video-label-filter-popper {
+  min-width: 180px !important;
+}
+
+.video-label-filter-popper .el-select-group__title {
+  padding: 8px 12px 5px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 720;
+  letter-spacing: 0.03em;
+}
+
+.video-label-filter-popper .el-select-dropdown__item {
+  height: 34px;
+  padding: 0 12px;
+  color: var(--text-soft);
+  font-size: 12px;
+  line-height: 34px;
+}
+
+.video-label-filter-popper .el-select-dropdown__item.hover,
+.video-label-filter-popper .el-select-dropdown__item:hover {
+  background: var(--surface-highlight);
+}
+
+.video-label-filter-popper .el-select-dropdown__item.is-selected {
+  color: var(--primary-strong);
+  font-weight: 650;
+}
+
 .panel-heading h2,
 .section-heading h2,
 .settings-card-heading h2,

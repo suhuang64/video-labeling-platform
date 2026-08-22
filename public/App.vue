@@ -140,14 +140,44 @@
             <div class="panel-heading-copy">
               <span class="eyebrow">MEDIA QUEUE</span>
               <h2>视频</h2>
-              <el-input
-                v-model="videoLocator"
-                class="panel-locate-input"
-                size="small"
-                clearable
-                placeholder="定位"
-                aria-label="定位视频"
-              />
+              <div class="video-filter-controls">
+                <el-input
+                  v-model="videoLocator"
+                  class="panel-locate-input"
+                  size="small"
+                  clearable
+                  placeholder="定位"
+                  aria-label="定位视频"
+                />
+                <el-select
+                  v-model="videoLabelFilter"
+                  class="video-label-filter-select"
+                  size="small"
+                  clearable
+                  :disabled="!enabledLabelGroups.length"
+                  :placeholder="enabledLabelGroups.length ? '标签' : '暂无标签'"
+                  aria-label="按标签筛选视频"
+                  popper-class="video-label-filter-popper"
+                >
+                  <el-option-group
+                    v-for="group in enabledLabelGroups"
+                    :key="group.id"
+                    :label="group.name"
+                  >
+                    <el-option
+                      v-for="label in group.labels"
+                      :key="label.id"
+                      :label="label.name"
+                      :value="labelFilterValue(group, label)"
+                    >
+                      <span class="video-label-filter-option">
+                        <span class="video-label-filter-dot" :style="{ '--filter-label-color': label.color }"></span>
+                        <span>{{ label.name }}</span>
+                      </span>
+                    </el-option>
+                  </el-option-group>
+                </el-select>
+              </div>
             </div>
             <el-tag
               size="small"
@@ -159,7 +189,7 @@
           </div>
           <div class="panel-scroll list-scroll" aria-label="视频列表" @scroll="showListScrollbar">
             <button
-              v-for="video in state.videos"
+              v-for="video in filteredVideos"
               :key="video.path"
               class="video-list-item"
               :data-video-path="video.path"
@@ -201,6 +231,7 @@
               <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <el-empty v-if="!state.videos.length" :image-size="70" description="当前项目没有视频" />
+            <el-empty v-else-if="!filteredVideos.length" :image-size="70" description="该标签暂无视频" />
           </div>
           <div class="progress-summary">
             <div><span>标注进度</span><strong>{{ annotatedCount }}/{{ state.videos.length }}</strong></div>
@@ -560,6 +591,7 @@ const notice = ref('');
 const playbackRate = ref(1);
 const projectLocator = ref('');
 const videoLocator = ref('');
+const videoLabelFilter = ref('');
 const annotationWorkspace = ref(null);
 const layout = reactive({
   projectWidth: 0,
@@ -599,9 +631,28 @@ const selectedSeries = computed(
 );
 const selectedLabels = computed(() => sortedLabels(selectedSeries.value));
 const activeSeries = computed(() => sortedSeries().filter((series) => series.enabled));
+const enabledLabelGroups = computed(() => activeSeries.value
+  .map((series) => ({
+    id: series.id,
+    name: series.name,
+    labels: activeLabels(series),
+  }))
+  .filter((group) => group.labels.length));
 const currentVideo = computed(
   () => state.videos.find((video) => video.path === state.selectedVideoPath) || null,
 );
+const selectedVideoLabelFilter = computed(() => {
+  if (!videoLabelFilter.value) return null;
+  const [seriesId, labelId] = videoLabelFilter.value.split('::');
+  const group = enabledLabelGroups.value.find((item) => item.id === seriesId);
+  const label = group?.labels.find((item) => item.id === labelId);
+  return label ? { seriesName: group.name, labelName: label.name } : null;
+});
+const filteredVideos = computed(() => {
+  const filter = selectedVideoLabelFilter.value;
+  if (!filter) return state.videos;
+  return state.videos.filter((video) => video.labels?.[filter.seriesName] === filter.labelName);
+});
 const selectedVideoName = computed(() => currentVideo.value?.name || '');
 const hasVideo = computed(() => Boolean(state.selectedVideoPath));
 const annotatedCount = computed(() => state.videos.filter((video) => video.annotated).length);
@@ -631,6 +682,11 @@ const consoleColumnStyle = computed(() => {
 
 watch(projectLocator, locateProject);
 watch(videoLocator, locateVideo);
+watch(enabledLabelGroups, () => {
+  if (videoLabelFilter.value && !selectedVideoLabelFilter.value) {
+    videoLabelFilter.value = '';
+  }
+});
 
 function workspaceMeasurements() {
   const workspace = annotationWorkspace.value;
@@ -1125,7 +1181,7 @@ async function locateProject(value) {
 async function locateVideo(value) {
   const keyword = value.trim().toLocaleLowerCase();
   if (!keyword) return;
-  const video = state.videos.find((item) => (item.name || '').toLocaleLowerCase().includes(keyword));
+  const video = filteredVideos.value.find((item) => (item.name || '').toLocaleLowerCase().includes(keyword));
   if (!video) return;
 
   if (video.path !== state.selectedVideoPath) {
@@ -1213,6 +1269,10 @@ function sortedLabels(series) {
 
 function activeLabels(series) {
   return sortedLabels(series).filter((label) => label.enabled);
+}
+
+function labelFilterValue(series, label) {
+  return `${series.id}::${label.id}`;
 }
 
 function selectedValue(series) {

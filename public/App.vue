@@ -1166,6 +1166,14 @@ function scrollLocatedItem(selector, predicate) {
   });
 }
 
+function scrollSelectedVideoIntoView() {
+  if (!state.selectedVideoPath) return;
+  scrollLocatedItem(
+    '.video-panel .video-list-item',
+    (item) => item.dataset.videoPath === state.selectedVideoPath,
+  );
+}
+
 async function locateProject(value) {
   const keyword = value.trim().toLocaleLowerCase();
   if (!keyword) return;
@@ -1228,6 +1236,7 @@ async function selectVideo(path) {
   const video = currentVideo.value;
   state.draftLabels = { ...(video?.labels ?? {}) };
   await nextTick();
+  scrollSelectedVideoIntoView();
   const player = videoPlayer.value;
   if (!player) return;
   player.src = `/media/${encodeURIComponent(path).replaceAll('%2F', '/')}`;

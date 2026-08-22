@@ -449,7 +449,7 @@ select:focus-visible,
 }
 
 .panel-heading-separated {
-  padding-bottom: 10px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -472,6 +472,66 @@ select:focus-visible,
 .settings-card-heading > div,
 .table-section-heading > div {
   min-width: 0;
+}
+
+.panel-heading-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.panel-heading-copy h2 {
+  flex: 0 0 auto;
+}
+
+.project-panel .panel-heading,
+.video-panel .panel-heading {
+  align-items: flex-start;
+}
+
+.project-panel .panel-heading .el-tag,
+.video-panel .panel-heading .el-tag {
+  flex: 0 0 auto;
+  margin-top: 7px;
+}
+
+.panel-locate-input {
+  width: 104px;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 0 auto;
+  margin-top: 8px;
+}
+
+.panel-locate-input .el-input__wrapper {
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--surface-soft) 88%, var(--surface-solid));
+  box-shadow: 0 0 0 1px var(--border) inset;
+  transition: box-shadow 180ms var(--ease-standard), background-color 180ms var(--ease-standard);
+}
+
+.panel-locate-input .el-input__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--border-strong) inset;
+}
+
+.panel-locate-input .el-input__wrapper.is-focus {
+  background: var(--surface-solid);
+  box-shadow: 0 0 0 1px var(--primary) inset;
+  outline: none;
+  outline-offset: 0;
+}
+
+.panel-locate-input .el-input__inner {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.panel-locate-input .el-input__inner::placeholder {
+  color: var(--muted-2);
 }
 
 .panel-heading h2,

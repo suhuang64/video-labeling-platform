@@ -84,9 +84,17 @@
       >
         <aside class="panel project-panel">
           <div class="panel-heading panel-heading-separated">
-            <div>
+            <div class="panel-heading-copy">
               <span class="eyebrow">WORKSPACE</span>
               <h2>项目</h2>
+              <el-input
+                v-model="projectLocator"
+                class="panel-locate-input"
+                size="small"
+                clearable
+                placeholder="定位"
+                aria-label="定位项目"
+              />
             </div>
             <el-tag size="small" effect="plain">{{ state.projects.length }}</el-tag>
           </div>
@@ -95,6 +103,7 @@
               v-for="project in state.projects"
               :key="project"
               class="nav-list-item"
+              :data-project="project"
               :class="{ active: project === state.selectedProject }"
               type="button"
               :aria-current="project === state.selectedProject ? 'true' : undefined"
@@ -128,9 +137,17 @@
 
         <aside class="panel video-panel">
           <div class="panel-heading panel-heading-separated">
-            <div>
+            <div class="panel-heading-copy">
               <span class="eyebrow">MEDIA QUEUE</span>
               <h2>视频</h2>
+              <el-input
+                v-model="videoLocator"
+                class="panel-locate-input"
+                size="small"
+                clearable
+                placeholder="定位"
+                aria-label="定位视频"
+              />
             </div>
             <el-tag
               size="small"
@@ -145,6 +162,7 @@
               v-for="video in state.videos"
               :key="video.path"
               class="video-list-item"
+              :data-video-path="video.path"
               :class="{ active: video.path === state.selectedVideoPath }"
               type="button"
               :aria-current="video.path === state.selectedVideoPath ? 'true' : undefined"
@@ -512,7 +530,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { CircleCheckFilled, Clock } from '@element-plus/icons-vue';
 
@@ -540,6 +558,8 @@ const isBooting = ref(true);
 const pageError = ref('');
 const notice = ref('');
 const playbackRate = ref(1);
+const projectLocator = ref('');
+const videoLocator = ref('');
 const annotationWorkspace = ref(null);
 const layout = reactive({
   projectWidth: 0,
@@ -554,6 +574,7 @@ let pendingWorkspaceLayout = null;
 let pendingManagerSeriesWidth = 0;
 let resizeSession = null;
 let noticeTimer;
+let projectLocationSequence = 0;
 const scrollbarTimers = new WeakMap();
 const seriesDrag = reactive({
   pressedId: '',
@@ -607,6 +628,9 @@ const consoleColumnStyle = computed(() => {
     gridTemplateRows: `max-content ${layout.videoHeight}px minmax(180px, auto)`,
   };
 });
+
+watch(projectLocator, locateProject);
+watch(videoLocator, locateVideo);
 
 function workspaceMeasurements() {
   const workspace = annotationWorkspace.value;
@@ -1071,11 +1095,58 @@ async function loadProjects() {
   }
 }
 
-async function selectProject(project) {
+function scrollLocatedItem(selector, predicate) {
+  const item = [...document.querySelectorAll(selector)].find(predicate);
+  if (!item) return;
+  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  item.scrollIntoView({
+    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    block: 'nearest',
+    inline: 'nearest',
+  });
+}
+
+async function locateProject(value) {
+  const keyword = value.trim().toLocaleLowerCase();
+  if (!keyword) return;
+  const project = state.projects.find((item) => item.toLocaleLowerCase().includes(keyword));
+  if (!project) return;
+
+  const locationSequence = ++projectLocationSequence;
+  if (project !== state.selectedProject) {
+    await selectProject(project, locationSequence);
+    if (locationSequence !== projectLocationSequence) return;
+  }
+  await nextTick();
+  if (locationSequence !== projectLocationSequence) return;
+  scrollLocatedItem('.project-panel .nav-list-item', (item) => item.dataset.project === project);
+}
+
+async function locateVideo(value) {
+  const keyword = value.trim().toLocaleLowerCase();
+  if (!keyword) return;
+  const video = state.videos.find((item) => (item.name || '').toLocaleLowerCase().includes(keyword));
+  if (!video) return;
+
+  if (video.path !== state.selectedVideoPath) {
+    await selectVideo(video.path);
+  }
+  await nextTick();
+  scrollLocatedItem('.video-panel .video-list-item', (item) => item.dataset.videoPath === video.path);
+}
+
+async function selectProject(project, locateSequence = null) {
+  if (locateSequence === null) {
+    projectLocationSequence += 1;
+  } else if (locateSequence !== projectLocationSequence) {
+    return;
+  }
   state.selectedProject = project;
   state.selectedVideoPath = '';
   state.draftLabels = {};
+  videoLocator.value = '';
   const { videos } = await api(`/api/projects/${encodeURIComponent(project)}/videos`);
+  if (locateSequence !== null && locateSequence !== projectLocationSequence) return;
   state.videos = videos;
   setProjectProgress(project, videos);
   await nextTick();
